@@ -1,6 +1,6 @@
 # Compte rendu · TP5 : suivre les entraînements (MLflow) et versionner les données (DVC)
 
-**Groupe :** [Votre groupe] · **Membres :** Alaaeddine Bakkar · **Date :** 18/11/2026
+**Groupe :** [G2] · **Membres :** Ali Azzouzi · **Date :** 18/11/2026
 
 ---
 
