@@ -1,6 +1,6 @@
 # Compte rendu · TP2 : tester, sécuriser et appeler l'API MaintAI
 
-**Groupe :** G22 · **Membres :** Alaaeddine BAKKAR· **Date :** 03/11/2026
+**Groupe :** G22 · **Membres :** Ali Azzouzi· **Date :** 03/11/2026
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP2.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).
