@@ -1,0 +1,416 @@
+FFFFFFFF..FFFF..FFF..F.                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_une_reponse_valide_donne_un_incident ___________________
+
+    def test_une_reponse_valide_donne_un_incident():
+>       incident = extraire_incident("la presse 3 chauffe, 85 °C", faux_llm(VALIDE))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'la presse 3 chauffe, 85 °C'
+llm = <function faux_llm.<locals>.appeler at 0x7f18e44dd120>
+
+    def extraire_incident(message: str, llm: LLM) -> Incident:
+        """Demande au LLM de remplir le formulaire ; vérifie ; renvoie l'erreur une fois ; abandonne."""
+        consigne = (
+            "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
+            f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
+        )
+        # TODO sprint 1 : au plus deux essais.
+        #   1. envoyer la consigne au LLM : brut = llm(consigne)
+        #   2. lire ET vérifier la réponse : Incident.model_validate_json(brut) ; si elle passe, la rendre
+        #   3. si Pydantic lève ValidationError : ajouter l'erreur à la consigne, et recommencer une fois
+        #   après deux échecs : raise ValueError("Le LLM n'a pas produit de JSON valide")
+>       raise NotImplementedError("extraire_incident : à écrire au sprint 1")
+E       NotImplementedError: extraire_incident : à écrire au sprint 1
+
+maintai/llm.py:61: NotImplementedError
+______________ test_le_message_du_technicien_est_dans_la_consigne ______________
+
+    def test_le_message_du_technicien_est_dans_la_consigne():
+        appel = faux_llm(VALIDE)
+>       extraire_incident("la presse 3 chauffe, 85 °C", appel)
+
+tests/test_llm.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'la presse 3 chauffe, 85 °C'
+llm = <function faux_llm.<locals>.appeler at 0x7f18e4498720>
+
+    def extraire_incident(message: str, llm: LLM) -> Incident:
+        """Demande au LLM de remplir le formulaire ; vérifie ; renvoie l'erreur une fois ; abandonne."""
+        consigne = (
+            "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
+            f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
+        )
+        # TODO sprint 1 : au plus deux essais.
+        #   1. envoyer la consigne au LLM : brut = llm(consigne)
+        #   2. lire ET vérifier la réponse : Incident.model_validate_json(brut) ; si elle passe, la rendre
+        #   3. si Pydantic lève ValidationError : ajouter l'erreur à la consigne, et recommencer une fois
+        #   après deux échecs : raise ValueError("Le LLM n'a pas produit de JSON valide")
+>       raise NotImplementedError("extraire_incident : à écrire au sprint 1")
+E       NotImplementedError: extraire_incident : à écrire au sprint 1
+
+maintai/llm.py:61: NotImplementedError
+________ test_une_reponse_invalide_est_renvoyee_une_fois_avec_l_erreur _________
+
+    def test_une_reponse_invalide_est_renvoyee_une_fois_avec_l_erreur():
+        appel = faux_llm(VALIDE.replace('"urgence": 3', '"urgence": 7'), VALIDE)
+>       incident = extraire_incident("la presse 3 chauffe", appel)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'la presse 3 chauffe'
+llm = <function faux_llm.<locals>.appeler at 0x7f18e44dede0>
+
+    def extraire_incident(message: str, llm: LLM) -> Incident:
+        """Demande au LLM de remplir le formulaire ; vérifie ; renvoie l'erreur une fois ; abandonne."""
+        consigne = (
+            "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
+            f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
+        )
+        # TODO sprint 1 : au plus deux essais.
+        #   1. envoyer la consigne au LLM : brut = llm(consigne)
+        #   2. lire ET vérifier la réponse : Incident.model_validate_json(brut) ; si elle passe, la rendre
+        #   3. si Pydantic lève ValidationError : ajouter l'erreur à la consigne, et recommencer une fois
+        #   après deux échecs : raise ValueError("Le LLM n'a pas produit de JSON valide")
+>       raise NotImplementedError("extraire_incident : à écrire au sprint 1")
+E       NotImplementedError: extraire_incident : à écrire au sprint 1
+
+maintai/llm.py:61: NotImplementedError
+____________ test_deux_reponses_invalides_donnent_une_erreur_claire ____________
+
+    def test_deux_reponses_invalides_donnent_une_erreur_claire():
+        encadre = "```json\n" + VALIDE + "\n```"        # ce que rend qwen2.5:1.5b sans schéma imposé
+        with pytest.raises(ValueError, match="JSON valide"):
+>           extraire_incident("la presse 3 chauffe", faux_llm(encadre, encadre))
+
+tests/test_llm.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'la presse 3 chauffe'
+llm = <function faux_llm.<locals>.appeler at 0x7f18e44def20>
+
+    def extraire_incident(message: str, llm: LLM) -> Incident:
+        """Demande au LLM de remplir le formulaire ; vérifie ; renvoie l'erreur une fois ; abandonne."""
+        consigne = (
+            "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
+            f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
+        )
+        # TODO sprint 1 : au plus deux essais.
+        #   1. envoyer la consigne au LLM : brut = llm(consigne)
+        #   2. lire ET vérifier la réponse : Incident.model_validate_json(brut) ; si elle passe, la rendre
+        #   3. si Pydantic lève ValidationError : ajouter l'erreur à la consigne, et recommencer une fois
+        #   après deux échecs : raise ValueError("Le LLM n'a pas produit de JSON valide")
+>       raise NotImplementedError("extraire_incident : à écrire au sprint 1")
+E       NotImplementedError: extraire_incident : à écrire au sprint 1
+
+maintai/llm.py:61: NotImplementedError
+_ test_le_formulaire_refuse_les_valeurs_hors_regles[symptome-chauffe beaucoup] _
+
+champ = 'symptome', valeur = 'chauffe beaucoup'
+
+    @pytest.mark.parametrize("champ, valeur", [("symptome", "chauffe beaucoup"), ("urgence", 0),
+                                               ("temperature_c", 500)])
+    def test_le_formulaire_refuse_les_valeurs_hors_regles(champ, valeur):
+        donnees = json.loads(VALIDE) | {champ: valeur}
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_llm.py:54: Failed
+_________ test_le_formulaire_refuse_les_valeurs_hors_regles[urgence-0] _________
+
+champ = 'urgence', valeur = 0
+
+    @pytest.mark.parametrize("champ, valeur", [("symptome", "chauffe beaucoup"), ("urgence", 0),
+                                               ("temperature_c", 500)])
+    def test_le_formulaire_refuse_les_valeurs_hors_regles(champ, valeur):
+        donnees = json.loads(VALIDE) | {champ: valeur}
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_llm.py:54: Failed
+_____ test_le_formulaire_refuse_les_valeurs_hors_regles[temperature_c-500] _____
+
+champ = 'temperature_c', valeur = 500
+
+    @pytest.mark.parametrize("champ, valeur", [("symptome", "chauffe beaucoup"), ("urgence", 0),
+                                               ("temperature_c", 500)])
+    def test_le_formulaire_refuse_les_valeurs_hors_regles(champ, valeur):
+        donnees = json.loads(VALIDE) | {champ: valeur}
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_llm.py:54: Failed
+_______________________ test_la_temperature_peut_manquer _______________________
+
+    def test_la_temperature_peut_manquer():
+        incident = Incident.model_validate_json('{"machine": "C2", "symptome": "bruit", "urgence": 1}')
+>       assert incident.temperature_c is None
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Incident(machine='C2'), item = 'temperature_c'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Incident' object has no attribute 'temperature_c'
+
+/opt/pyvenv/lib/python3.13/site-packages/pydantic/main.py:1042: AttributeError
+______________ test_decouper_avance_de_taille_moins_chevauchement ______________
+
+    def test_decouper_avance_de_taille_moins_chevauchement():
+        texte = " ".join(f"m{i}" for i in range(100))
+>       morceaux = decouper(texte, taille=60, chevauchement=15)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = 'm0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25 m26 m27 m28 m29 m30 m31...70 m71 m72 m73 m74 m75 m76 m77 m78 m79 m80 m81 m82 m83 m84 m85 m86 m87 m88 m89 m90 m91 m92 m93 m94 m95 m96 m97 m98 m99'
+taille = 60, chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+____________ test_deux_morceaux_voisins_partagent_le_chevauchement _____________
+
+    def test_deux_morceaux_voisins_partagent_le_chevauchement():
+        texte = " ".join(f"m{i}" for i in range(100))
+>       premier, second = decouper(texte, taille=60, chevauchement=15)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = 'm0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25 m26 m27 m28 m29 m30 m31...70 m71 m72 m73 m74 m75 m76 m77 m78 m79 m80 m81 m82 m83 m84 m85 m86 m87 m88 m89 m90 m91 m92 m93 m94 m95 m96 m97 m98 m99'
+taille = 60, chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+__________________________ test_aucun_mot_n_est_perdu __________________________
+
+    def test_aucun_mot_n_est_perdu():
+        mots = [f"m{i}" for i in range(137)]
+>       morceaux = decouper(" ".join(mots), taille=40, chevauchement=10)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = 'm0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25 m26 m27 m28 m29 m30 m31...113 m114 m115 m116 m117 m118 m119 m120 m121 m122 m123 m124 m125 m126 m127 m128 m129 m130 m131 m132 m133 m134 m135 m136'
+taille = 40, chevauchement = 10
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+__________________ test_un_texte_court_donne_un_seul_morceau ___________________
+
+    def test_un_texte_court_donne_un_seul_morceau():
+>       assert decouper("panne du moteur", taille=60, chevauchement=15) == ["panne du moteur"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = 'panne du moteur', taille = 60, chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+________________ test_l_index_garde_la_source_de_chaque_morceau ________________
+
+petit_corpus = PosixPath('/tmp/pytest-of-root/pytest-0/test_l_index_garde_la_source_d0')
+
+    def test_l_index_garde_la_source_de_chaque_morceau(petit_corpus):
+>       index = construire_index(petit_corpus, faux_embed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+maintai/rag/index.py:72: in construire_index
+    for morceau in decouper(chemin.read_text(encoding="utf-8"), taille, chevauchement)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = "Les chiffons pleins d'huile vont dans le fût rouge.", taille = 60
+chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+______________ test_chercher_rend_les_k_plus_proches_dans_l_ordre ______________
+
+petit_corpus = PosixPath('/tmp/pytest-of-root/pytest-0/test_chercher_rend_les_k_plus_0')
+
+    def test_chercher_rend_les_k_plus_proches_dans_l_ordre(petit_corpus):
+>       index = construire_index(petit_corpus, faux_embed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+maintai/rag/index.py:72: in construire_index
+    for morceau in decouper(chemin.read_text(encoding="utf-8"), taille, chevauchement)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = "Les chiffons pleins d'huile vont dans le fût rouge.", taille = 60
+chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+_____________________ test_l_index_se_relit_a_l_identique ______________________
+
+petit_corpus = PosixPath('/tmp/pytest-of-root/pytest-0/test_l_index_se_relit_a_l_iden0')
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f18e49c03e0>, _basetemp=PosixPath('/tmp/pytest-of-root/pytest-0'), _retention_count=3, _retention_policy='all')
+
+    def test_l_index_se_relit_a_l_identique(petit_corpus, tmp_path_factory):
+        dossier = tmp_path_factory.mktemp("index")
+>       index = construire_index(petit_corpus, faux_embed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+maintai/rag/index.py:72: in construire_index
+    for morceau in decouper(chemin.read_text(encoding="utf-8"), taille, chevauchement)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = "Les chiffons pleins d'huile vont dans le fût rouge.", taille = 60
+chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+_________________ test_hit_at_k_compte_les_questions_trouvees __________________
+
+petit_corpus = PosixPath('/tmp/pytest-of-root/pytest-0/test_hit_at_k_compte_les_quest0')
+
+    def test_hit_at_k_compte_les_questions_trouvees(petit_corpus):
+>       index = construire_index(petit_corpus, faux_embed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rag.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+maintai/rag/index.py:72: in construire_index
+    for morceau in decouper(chemin.read_text(encoding="utf-8"), taille, chevauchement)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texte = "Les chiffons pleins d'huile vont dans le fût rouge.", taille = 60
+chevauchement = 15
+
+    def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]:
+        """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
+        if not 0 <= chevauchement < taille:
+            raise ValueError("Il faut 0 <= chevauchement < taille")
+        # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
+        #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
+>       raise NotImplementedError("decouper : à écrire au sprint 2")
+E       NotImplementedError: decouper : à écrire au sprint 2
+
+maintai/rag/index.py:43: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_llm.py::test_une_reponse_valide_donne_un_incident - NotImplementedError: extraire_incident : à écrire au sprint 1
+FAILED tests/test_llm.py::test_le_message_du_technicien_est_dans_la_consigne - NotImplementedError: extraire_incident : à écrire au sprint 1
+FAILED tests/test_llm.py::test_une_reponse_invalide_est_renvoyee_une_fois_avec_l_erreur - NotImplementedError: extraire_incident : à écrire au sprint 1
+FAILED tests/test_llm.py::test_deux_reponses_invalides_donnent_une_erreur_claire - NotImplementedError: extraire_incident : à écrire au sprint 1
+FAILED tests/test_llm.py::test_le_formulaire_refuse_les_valeurs_hors_regles[symptome-chauffe beaucoup] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/test_llm.py::test_le_formulaire_refuse_les_valeurs_hors_regles[urgence-0] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/test_llm.py::test_le_formulaire_refuse_les_valeurs_hors_regles[temperature_c-500] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/test_llm.py::test_la_temperature_peut_manquer - AttributeError: 'Incident' object has no attribute 'temperature_c'
+FAILED tests/test_rag.py::test_decouper_avance_de_taille_moins_chevauchement - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_deux_morceaux_voisins_partagent_le_chevauchement - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_aucun_mot_n_est_perdu - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_un_texte_court_donne_un_seul_morceau - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_l_index_garde_la_source_de_chaque_morceau - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_chercher_rend_les_k_plus_proches_dans_l_ordre - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_l_index_se_relit_a_l_identique - NotImplementedError: decouper : à écrire au sprint 2
+FAILED tests/test_rag.py::test_hit_at_k_compte_les_questions_trouvees - NotImplementedError: decouper : à écrire au sprint 2
+16 failed, 7 passed in 0.41s
