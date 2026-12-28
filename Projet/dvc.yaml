@@ -1,0 +1,35 @@
+stages:
+  prepare:
+    cmd: python prepare.py raw/uci.zip
+    deps:
+      - prepare.py
+      - raw/uci.zip
+    outs:
+      - data/hourly.csv
+  train:
+    cmd: python train.py --mlflow
+    deps:
+      - train.py
+      - data/hourly.csv
+    outs:
+      - artifacts/model.joblib
+    metrics:
+      - artifacts/report.json:
+          cache: false
+  prepare_building:
+    cmd: python prepare_building.py raw/MORED-v2.0-core.zip
+    deps:
+      - prepare_building.py
+      - raw/MORED-v2.0-core.zip
+    outs:
+      - data/building.csv
+  train_building:
+    cmd: python train.py --building --mlflow
+    deps:
+      - train.py
+      - data/building.csv
+    outs:
+      - artifacts/building/model.joblib
+    metrics:
+      - artifacts/building/report.json:
+          cache: false

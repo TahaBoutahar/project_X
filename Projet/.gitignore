@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.venv/
+.env
+.env.*
+.streamlit/secrets.toml
+mlruns/
+raw/
+data/building.csv
+data/hourly.csv
+artifacts/
