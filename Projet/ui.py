@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+from household import read_meter, forecast_home
 from datetime import date, timedelta
 
 import altair as alt
@@ -99,34 +101,48 @@ try:
             st.markdown("[Données Ember via World Power Monitor](https://worldpowermonitor.com/countries/morocco/)")
         st.stop()
     building = scope == "Maroc · bâtiment résidentiel"
-    st.title("Maison de Salé" if building else "Consommation du foyer français")
     site = {"site": "building" if building else "uci"}
     if building:
-        st.caption("Consommation électrique horaire · Maison jumelée, Maroc")
-        if st.radio("Données utilisées", ["Historique", "Importer des relevés"], horizontal=True) == "Importer des relevés":
-            st.write("Importez les consommations horaires du même compteur. La prévision porte sur l’heure suivant le dernier relevé.")
-            st.caption("CSV avec deux colonnes : timestamp (début de l’heure locale) et kwh. Les relevés à 1, 2, 24 et 168 heures avant la cible sont nécessaires.")
-            upload = st.file_uploader("Relevés horaires", type=["csv"])
-            if upload:
-                try:
-                    readings = pd.read_csv(upload, usecols=["timestamp", "kwh"])
-                    readings.index = pd.DatetimeIndex(pd.to_datetime(readings.timestamp))
-                    values = pd.to_numeric(readings.kwh).sort_index()
-                    if values.empty or values.index.tz is not None or values.index.has_duplicates or not values.index.equals(values.index.floor("h")):
-                        raise ValueError()
-                    target = values.index[-1] + timedelta(hours=1)
-                    payload = {"timestamp": target.isoformat()}
-                    for lag in (1, 2, 24, 168):
-                        value = float(values.loc[target-timedelta(hours=lag)])
-                        if not 0 <= value < float("inf"):
-                            raise ValueError()
-                        payload[f"kwh_{lag}h"] = value
-                    resp = requests.post(f"{url}/building/next-hour", headers=headers, json=payload, timeout=10)
-                    resp.raise_for_status()
-                    st.metric(f"Prévision du {target:%d/%m/%Y à %H:%M}", energy(resp.json()["forecast"]))
-                except (KeyError, ValueError, TypeError):
-                    st.error("Vérifiez les colonnes, les dates, les doublons et les quatre consommations horaires requises.")
+        st.title("Consommation des logements au Maroc")
+        cities = ["Salé", "Casablanca", "Rabat", "Fès", "Tanger", "Marrakech", "Agadir",
+                  "Meknès", "Oujda", "Kénitra", "Tétouan", "Safi", "Mohammédia", "El Jadida",
+                  "Béni Mellal", "Nador", "Taza", "Khouribga", "Settat", "Ouarzazate",
+                  "Errachidia", "Laâyoune", "Dakhla"]
+        city = st.selectbox("Ville du logement", cities, accept_new_options=True)
+        examples = {"Salé": "data/building.csv", "Tétouan": "data/tetouan.csv", "Rabat": "data/rabat.csv"}
+        has_example = city in examples and Path(examples[city]).is_file()
+        options = ["Logement témoin", "Mon logement"] if has_example else ["Mon logement"]
+        selection = st.radio("Logement", options, horizontal=True, key=f"house-{city}") if has_example else "Mon logement"
+        if selection == "Mon logement" or city != "Salé":
+            if selection == "Mon logement":
+                st.subheader(f"Mon logement · {city}")
+                st.write("Ajoutez les relevés horaires de votre compteur pour estimer la consommation de la prochaine heure.")
+                st.caption("Fichier CSV : timestamp (début de l’heure locale) et kwh (consommation de l’heure).")
+                source = st.file_uploader("Choisir les relevés du logement", type="csv", key=f"meter-{city}")
+                if source is None:
+                    st.stop()
+            else:
+                st.subheader(f"Logement témoin · {city}")
+                st.caption("Appartement résidentiel · compteur général MORED")
+                source = examples[city]
+            try:
+                readings = read_meter(source)
+                target, estimate, method = forecast_home(readings)
+            except (ValueError, KeyError, TypeError, UnicodeError):
+                st.error("Vérifiez les deux colonnes, les dates horaires uniques et les valeurs de consommation.")
+                st.stop()
+            st.subheader(f"{target:%d/%m/%Y} · {target:%H:%M} – {(target + timedelta(hours=1)):%H:%M}")
+            left, right = st.columns(2)
+            left.metric("Consommation prévue", energy(estimate), border=True)
+            right.metric("Dernière heure mesurée", energy(readings.iloc[-1]), border=True)
+            st.caption(method)
+            st.subheader("Consommation des 24 heures précédentes")
+            recent = readings.reindex(pd.date_range(end=readings.index[-1], periods=24, freq="h"))
+            st.bar_chart(recent.rename("kWh"), color="#12675b", x_label="Heure locale", y_label="Consommation (kWh)")
             st.stop()
+        st.caption("Maison jumelée de Salé · historique de consommation")
+    else:
+        st.title("Consommation du foyer français")
     mode = "Rejouer une heure mesurée" if building else st.radio("Mode de prévision", ["Autre date", "Rejouer une heure mesurée"], horizontal=True)
     if mode == "Autre date":
         left, right = st.columns(2)

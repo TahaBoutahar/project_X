@@ -1,6 +1,8 @@
 # EnergyForecast
 
-Le tableau de bord principal prévoit la consommation horaire d’une maison jumelée de Salé au Maroc. Il permet de rejouer une prévision et de comparer le résultat au compteur et à la veille. Le mode « Nouveaux relevés du bâtiment » prévoit la prochaine heure à partir d’un CSV du même compteur (timestamp,kwh). Un exemple de format et de données historiques figure dans data/building.csv.
+Le tableau de bord prévoit la consommation horaire d’un logement au Maroc. Choisir sa ville puis **Mon logement** pour importer les relevés de son propre compteur (CSV, colonnes timestamp et kwh). Les grandes villes sont proposées et toute autre ville peut être saisie. Une forêt aléatoire apprend les habitudes du compteur importé à partir des heures précédentes. Avec moins de 48 observations utilisables pour l’entraînement, la dernière heure mesurée sert de référence.
+
+Trois logements témoins MORED permettent une démonstration immédiate après la préparation des données : une maison jumelée à Salé (WP 6) et deux appartements à Rabat et Tétouan (WPILGT 5 et 6, tableau 3 de l’étude). Les résultats d’évaluation ci-dessous concernent la maison de Salé. Les autres villes nécessitent les relevés du logement choisi.
 
 ## Premier lancement depuis GitHub
 

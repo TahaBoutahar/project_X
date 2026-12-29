@@ -23,6 +23,8 @@ stages:
       - raw/MORED-v2.0-core.zip
     outs:
       - data/building.csv
+      - data/rabat.csv
+      - data/tetouan.csv
   train_building:
     cmd: python train.py --building --mlflow
     deps:

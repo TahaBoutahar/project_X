@@ -39,3 +39,20 @@ def test_building_forecast_matches_replay():
     assert new["forecast"] == replay["forecast"]
     payload["kwh_1h"] = -1
     assert client.post("/building/next-hour", json=payload).status_code == 422
+
+
+def test_city_examples_forecast_the_hour_after_their_own_meter():
+    from household import read_meter, forecast_home
+    for city in ("rabat", "tetouan"):
+        readings = read_meter(f"data/{city}.csv")
+        target, estimate, _ = forecast_home(readings)
+        assert target == readings.index[-1] + pd.Timedelta(hours=1)
+        assert 0 <= estimate <= readings.max()
+
+
+def test_new_meter_with_one_reading():
+    from io import StringIO
+    from household import read_meter, forecast_home
+    example = StringIO("timestamp,kwh\n2026-12-28 08:00,0.42\n")
+    target, estimate, _ = forecast_home(read_meter(example))
+    assert target == pd.Timestamp("2026-12-28 09:00") and estimate == 0.42
