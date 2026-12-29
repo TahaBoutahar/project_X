@@ -6,7 +6,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-st.set_page_config(page_title="EnergyForecast · Demande électrique", layout="wide")
+st.set_page_config(page_title="EnergyForecast · Demande électrique", layout="wide", initial_sidebar_state="collapsed")
 url = os.getenv("API_URL", "http://localhost:8000")
 headers = {"X-API-Key": os.getenv("API_KEY", "")}
 
@@ -17,7 +17,10 @@ def energy(value):
 
 st.html("""
 <style>
-.stMainBlockContainer {max-width: 1160px; padding-top: 2.8rem;}
+.stMainBlockContainer {max-width: 1060px; padding-top: 3.6rem;}
+[data-testid="stToolbar"], [data-testid="stAppDeployButton"], #MainMenu {display:none;}
+[data-testid="stMetric"] {background:#fff;border-radius:14px;}
+[data-testid="stMetricValue"] {font-variant-numeric: tabular-nums;}
 .forecast-card {background:#114c43;color:#fff;border-radius:16px;padding:1.3rem 1.6rem;}
 .forecast-card p {color:#e0eee7;font-size:1rem;margin:0;}
 .forecast-card strong {font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.25;font-weight:650;}
@@ -96,11 +99,11 @@ try:
             st.markdown("[Données Ember via World Power Monitor](https://worldpowermonitor.com/countries/morocco/)")
         st.stop()
     building = scope == "Maroc · bâtiment résidentiel"
-    st.title("Consommation du bâtiment marocain" if building else "Consommation du foyer français")
+    st.title("Maison de Salé" if building else "Consommation du foyer français")
     site = {"site": "building" if building else "uci"}
     if building:
-        st.caption("Salé · maison jumelée · compteur général MORED WP 6 · mai à juillet 2020")
-        if st.radio("Données utilisées", ["Historique du bâtiment", "Nouveaux relevés du bâtiment"], horizontal=True) == "Nouveaux relevés du bâtiment":
+        st.caption("Consommation électrique horaire · Maison jumelée, Maroc")
+        if st.radio("Données utilisées", ["Historique", "Importer des relevés"], horizontal=True) == "Importer des relevés":
             st.write("Importez les consommations horaires du même compteur. La prévision porte sur l’heure suivant le dernier relevé.")
             st.caption("CSV avec deux colonnes : timestamp (début de l’heure locale) et kwh. Les relevés à 1, 2, 24 et 168 heures avant la cible sont nécessaires.")
             upload = st.file_uploader("Relevés horaires", type=["csv"])
@@ -141,11 +144,6 @@ try:
     response = requests.get(f"{url}/hours", params=site, headers=headers, timeout=10)
     response.raise_for_status()
     hours = response.json()["hours"]
-    if building:
-        report = response.json()["evaluation"]
-        with st.expander("Évaluation sur les dernières heures de la série"):
-            st.write(f"Sur {report['heures_test']} heures de test, erreur absolue moyenne du modèle : {report['modele']['MAE']:.3f} kWh. Référence de la veille : {report['veille']['MAE']:.3f} kWh.")
-            st.markdown("[Jeu MORED v2.0](https://doi.org/10.5281/zenodo.25136506)")
     days = list(dict.fromkeys(stamp[:10] for stamp in hours))
     default = hours[-2] if len(hours) > 1 else hours[-1]
     left, right = st.columns(2)
@@ -161,14 +159,15 @@ try:
     start = pd.Timestamp(stamp)
     end = start + timedelta(hours=1)
     st.subheader(f"{start:%d/%m/%Y} · {start:%H:%M} – {end:%H:%M}")
-    for col, label, field in zip(st.columns(3), ["Prévision", "Relevé réel", "Veille à la même heure"],
-                                 ["forecast", "actual", "baseline"]):
-        col.metric(label, energy(data[field]), border=True)
+    forecast, actual, previous = st.columns([1.2, 1, 1])
+    forecast.html(f'<div class="forecast-card"><p>Consommation prévue</p><strong>{energy(data["forecast"]).split()[0]}</strong><small>kWh</small></div>')
+    actual.metric("Consommation mesurée", energy(data["actual"]), border=True)
+    previous.metric("La veille à la même heure", energy(data["baseline"]), border=True)
     if data["actual"] is not None:
         gap = data["forecast"] - data["actual"]
         direction = "au-dessus" if gap >= 0 else "au-dessous"
         st.write(f"La prévision se situe **{energy(abs(gap))} {direction}** du relevé réel.")
-    st.subheader("Les 24 heures précédentes")
+    st.subheader("Consommation des 24 heures précédentes")
     series = pd.Series(data["history"], name="kWh")
     series.index = pd.to_datetime(series.index)
     frame = series.reindex(pd.date_range(start - timedelta(hours=24), periods=24, freq="h")).rename_axis("Heure").reset_index()
@@ -179,4 +178,4 @@ try:
     ).properties(height=235)
     st.altair_chart(chart, width="stretch")
 except requests.RequestException:
-    st.error("L’API de prévision est indisponible. Rechargez la page pour réessayer.")
+    st.error("La prévision est temporairement indisponible. Rechargez la page pour réessayer.")

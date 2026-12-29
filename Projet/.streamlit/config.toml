@@ -5,3 +5,11 @@ backgroundColor = "#FBFAF6"
 secondaryBackgroundColor = "#F0F1EB"
 textColor = "#172D29"
 font = "sans serif"
+
+[client]
+toolbarMode = "viewer"
+showErrorDetails = "none"
+
+[server]
+runOnSave = false
+fileWatcherType = "none"
