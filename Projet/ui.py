@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+from io import StringIO
+from demo_meter import CITIES, filename, sample_csv
 from household import read_meter, forecast_home
 from datetime import date, timedelta
 
@@ -104,16 +106,13 @@ try:
     site = {"site": "building" if building else "uci"}
     if building:
         st.title("Consommation des logements au Maroc")
-        cities = ["Salé", "Casablanca", "Rabat", "Fès", "Tanger", "Marrakech", "Agadir",
-                  "Meknès", "Oujda", "Kénitra", "Tétouan", "Safi", "Mohammédia", "El Jadida",
-                  "Béni Mellal", "Nador", "Taza", "Khouribga", "Settat", "Ouarzazate",
-                  "Errachidia", "Laâyoune", "Dakhla"]
-        city = st.selectbox("Ville du logement", cities, accept_new_options=True)
+        city = st.selectbox("Ville du logement", CITIES, accept_new_options=True)
         examples = {"Salé": "data/building.csv", "Tétouan": "data/tetouan.csv", "Rabat": "data/rabat.csv"}
         has_example = city in examples and Path(examples[city]).is_file()
-        options = ["Logement témoin", "Mon logement"] if has_example else ["Mon logement"]
-        selection = st.radio("Logement", options, horizontal=True, key=f"house-{city}") if has_example else "Mon logement"
-        if selection == "Mon logement" or city != "Salé":
+        default_mode = "Logement témoin" if has_example else "Exemple simulé"
+        selection = st.radio("Logement", [default_mode, "Mon logement"], horizontal=True, key=f"house-{city}")
+        simulated = selection == "Exemple simulé"
+        if selection != "Logement témoin" or city != "Salé":
             if selection == "Mon logement":
                 st.subheader(f"Mon logement · {city}")
                 st.write("Ajoutez les relevés horaires de votre compteur pour estimer la consommation de la prochaine heure.")
@@ -121,6 +120,15 @@ try:
                 source = st.file_uploader("Choisir les relevés du logement", type="csv", key=f"meter-{city}")
                 if source is None:
                     st.stop()
+            elif simulated:
+                st.subheader(f"Logement simulé · {city}")
+                st.caption("Démonstration sur 28 jours fictifs. Les valeurs illustrent les habitudes d’un logement et ne représentent pas la consommation locale.")
+                demo = Path("data/demo") / filename(city) if city in CITIES else None
+                contents = demo.read_text() if demo and demo.is_file() else sample_csv(city)
+                source = StringIO(contents)
+                st.download_button("Télécharger le CSV simulé", contents,
+                                   file_name=filename(city) if city in CITIES else "simulation-logement.csv",
+                                   mime="text/csv")
             else:
                 st.subheader(f"Logement témoin · {city}")
                 st.caption("Appartement résidentiel · compteur général MORED")
@@ -134,8 +142,8 @@ try:
             st.subheader(f"{target:%d/%m/%Y} · {target:%H:%M} – {(target + timedelta(hours=1)):%H:%M}")
             left, right = st.columns(2)
             left.metric("Consommation prévue", energy(estimate), border=True)
-            right.metric("Dernière heure mesurée", energy(readings.iloc[-1]), border=True)
-            st.caption(method)
+            right.metric("Dernière heure simulée" if simulated else "Dernière heure mesurée", energy(readings.iloc[-1]), border=True)
+            st.caption("Prévision calculée sur les données synthétiques." if simulated else method)
             st.subheader("Consommation des 24 heures précédentes")
             recent = readings.reindex(pd.date_range(end=readings.index[-1], periods=24, freq="h"))
             st.bar_chart(recent.rename("kWh"), color="#12675b", x_label="Heure locale", y_label="Consommation (kWh)")

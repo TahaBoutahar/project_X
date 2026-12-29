@@ -2,7 +2,7 @@
 
 Le tableau de bord prévoit la consommation horaire d’un logement au Maroc. Choisir sa ville puis **Mon logement** pour importer les relevés de son propre compteur (CSV, colonnes timestamp et kwh). Les grandes villes sont proposées et toute autre ville peut être saisie. Une forêt aléatoire apprend les habitudes du compteur importé à partir des heures précédentes. Avec moins de 48 observations utilisables pour l’entraînement, la dernière heure mesurée sert de référence.
 
-Trois logements témoins MORED permettent une démonstration immédiate après la préparation des données : une maison jumelée à Salé (WP 6) et deux appartements à Rabat et Tétouan (WPILGT 5 et 6, tableau 3 de l’étude). Les résultats d’évaluation ci-dessous concernent la maison de Salé. Les autres villes nécessitent les relevés du logement choisi.
+Trois logements témoins MORED permettent une démonstration immédiate après la préparation des données : une maison jumelée à Salé (WP 6) et deux appartements à Rabat et Tétouan (WPILGT 5 et 6, tableau 3 de l’étude). Les résultats d’évaluation ci-dessous concernent la maison de Salé. Les vingt autres villes proposées disposent chacune d’un CSV synthétique de 28 jours dans data/demo. Choisir une ville ouvre son exemple simulé et permet de télécharger le CSV. Toute ville saisie librement reçoit aussi un exemple synthétique. Ces profils fictifs servent uniquement à la démonstration.
 
 ## Premier lancement depuis GitHub
 
